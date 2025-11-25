@@ -24,6 +24,11 @@ export const envSchema = z
         KAFKA_BROKERS: z
             .string("KAFKA_BROKERS is a comma seperated string.")
             .refine(v => v.split(",").length > 0, "KAFKA_BROKERS is a comma seperated string.")
-            .transform(v => v.split(","))
-
+            .transform(v => v.split(",")),
+        KAFKA_TOPIC: z
+            .string("KAFKA_TOPIC is a string.")
+            .min(1, "KAFKA_TOPIC is required."),
+        KAFKA_GROUP_ID: z
+            .string("KAFKA_GROUP_ID is a string.")
+            .min(1, "KAFKA_GROUP_ID is required.")
     })

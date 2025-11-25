@@ -1,4 +1,4 @@
-import { KafkaConfig, logLevel } from "kafkajs";
+import { ConsumerConfig, KafkaConfig, logLevel } from "kafkajs";
 import { env } from "../lib/env";
 
 export const kafkaConfig: KafkaConfig = {
@@ -21,4 +21,9 @@ export const kafkaConfig: KafkaConfig = {
         multiplier: 2,
         retries: 5,
     }
+}
+
+export const kafkaConsumerConfig: ConsumerConfig = {
+    allowAutoTopicCreation: true,
+    groupId: env.KAFKA_GROUP_ID,
 }
