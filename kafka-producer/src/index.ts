@@ -15,26 +15,40 @@ app.post(
   "/",
   zValidator("json", emailValidator),
   async (c) => {
-    const data = c.req.valid("json");
+    try {
+      const data = c.req.valid("json");
 
-    http.info("All data is parsed.")
+      http.info("✅ Request body validated successfully.")
 
-    await producer.send({
-      topic: env.KAFKA_TOPIC,
-      acks: -1,
-      messages: [
-        {
-          value: JSON.stringify(data),
-          partition: 0,
-        }
-      ]
-    });
+      try {
+        http.info("⏰ Sending email metadata to Kafka topic.", data);
 
-    http.info(`Email metadata pushed to Kafka to topic ${env.KAFKA_TOPIC}`)
+        await producer.send({
+          topic: env.KAFKA_TOPIC,
+          acks: -1,
+          messages: [
+            {
+              value: JSON.stringify(data),
+              partition: 0,
+            }
+          ]
+        });
 
-    return c.json({
-      message: `Mail added to Kafka queue for \`email_id\`: ${data.to}`,
-    })
+        http.info(`✅ Email metadata successfully sent to Kafka topic '${env.KAFKA_TOPIC}'`)
+      } catch (error) {
+        http.error("❌ Failed to send email job to Kafka:", error)
+        throw error;
+      }
+
+      return c.json({
+        message: `Mail added to Kafka queue for email: ${data.to}`,
+      })
+    } catch (error) {
+      http.error("❌ Error processing email request: ", error)
+      return c.json({
+        error: "Internal Server Error"
+      }, 500)
+    }
   }
 )
 
@@ -42,7 +56,7 @@ app.post(
 async function bootStrap() {
   await connectKafka();
 
-  logger.info(`🚀 Server is running on port ${env.PORT}`);
+  logger.info(`🚀 Server started and listening on port ${env.PORT}`);
 
   serve({
     fetch: app.fetch,
@@ -53,16 +67,16 @@ async function bootStrap() {
 
 async function gracefullShutdown() {
   console.log("\n");
-  logger.info("⏰ Sutting down server...");
+  logger.info("⏰ Initiating graceful shutdown...");
 
-  logger.info("🧹 Disconnecting Kafka producer.")
+  logger.info("🧹 Disconnecting Kafka producer...")
   await disconnectKafka();
 
-  logger.info("✅ Server shutdown successful.")
+  logger.info("✅ Server shutdown completed successfully.")
   process.exit(0);
 }
 
-bootStrap().catch(err => logger.error(err))
+bootStrap().catch(err => logger.error("❌ Failed to bootstrap server:", err))
 
 process.on("SIGTERM", gracefullShutdown)
 process.on("SIGINT", gracefullShutdown)

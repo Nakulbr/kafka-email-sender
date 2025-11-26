@@ -8,21 +8,27 @@ const logger = customLogger("KAFKA")
 
 const producer = kafkaClient.producer(kafkaProducerConfig);
 
+logger.info("Kafka producer instance created with configuration.");
+
 async function connectKafka() {
     try {
+        logger.info("Attempting to connect Kafka producer to broker...");
         await producer.connect();
-        logger.info("✅ Kafka Producer Client connection establised.")
+        logger.info("✅ Kafka Producer Client connection established successfully.")
     } catch (error) {
-        logger.error(error);
+        logger.error("❌ Failed to connect Kafka producer to Kafka broker.", error);
+        throw error;
     }
 }
 
 async function disconnectKafka() {
     try {
+        logger.info("Attempting to disconnect Kafka producer from broker...");
         await producer.disconnect();
         logger.info("✅ Kafka Producer Client disconnected successfully.")
     } catch (error) {
-        logger.error(error);
+        logger.error("❌ Failed to disconnect Kafka producer from Kafka broker.", error);
+        throw error;
     }
 }
 

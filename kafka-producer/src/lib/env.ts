@@ -1,5 +1,8 @@
 import { treeifyError } from "zod";
 import { envSchema } from "../config/env.config";
+import { customLogger } from "./logger";
+
+const envLogger = customLogger("ENV");
 
 const envSource = typeof Bun !== 'undefined' ? Bun.env : process.env;
 
@@ -18,5 +21,7 @@ if (!parsedEnv.success) {
 
     process.exit(1);
 }
+
+envLogger.info("✅ All enviroment variables are validated.")
 
 export const env = parsedEnv.data;
